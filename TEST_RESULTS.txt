@@ -1,0 +1,24 @@
+Local offline tests; Telegram calls mocked. No live Telegram account tested.
+Python: 3.12.16
+
+test_application_build_offline (test_bot.DomainTests.test_application_build_offline) ... ok
+test_arabic (test_bot.DomainTests.test_arabic) ... ok
+test_boundaries (test_bot.DomainTests.test_boundaries) ... ok
+test_composition (test_bot.DomainTests.test_composition) ... ok
+test_count_and_empty (test_bot.DomainTests.test_count_and_empty) ... ok
+test_invalid_numbers (test_bot.DomainTests.test_invalid_numbers) ... ok
+test_path_escape (test_bot.DomainTests.test_path_escape) ... ok
+test_repository_and_polymorphism (test_bot.DomainTests.test_repository_and_polymorphism) ... ok
+test_weighted_gpa (test_bot.DomainTests.test_weighted_gpa) ... ok
+test_active_session_blocks_old_buttons (test_bot.FlowTests.test_active_session_blocks_old_buttons) ... ok
+test_all_content_routes (test_bot.FlowTests.test_all_content_routes) ... ok
+test_cancel_isolation (test_bot.FlowTests.test_cancel_isolation) ... ok
+test_complete_flow_and_cleanup (test_bot.FlowTests.test_complete_flow_and_cleanup) ... ok
+test_local_document_send (test_bot.FlowTests.test_local_document_send) ... ok
+test_long_message_chunks (test_bot.FlowTests.test_long_message_chunks) ... ok
+test_stale_callback (test_bot.FlowTests.test_stale_callback) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.060s
+
+OK

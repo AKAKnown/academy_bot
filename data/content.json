@@ -1,0 +1,98 @@
+{
+  "term": "نسخة تجريبية — حدد الفصل الدراسي في ملف البيانات",
+  "courses": [
+    {
+      "id": "oop",
+      "title": "Advanced Programming"
+    },
+    {
+      "id": "multimedia",
+      "title": "Multimedia"
+    }
+  ],
+  "groups": [
+    {
+      "id": "oop_a",
+      "course_id": "oop",
+      "title": "المجموعة A"
+    },
+    {
+      "id": "oop_b",
+      "course_id": "oop",
+      "title": "المجموعة B"
+    },
+    {
+      "id": "mm_a",
+      "course_id": "multimedia",
+      "title": "المجموعة A"
+    }
+  ],
+  "lectures": [
+    {
+      "id": "intro",
+      "group_id": "oop_a",
+      "title": "المحاضرة الأولى: مقدمة OOP (مثال)"
+    }
+  ],
+  "files": [
+    {
+      "id": "intro_pdf",
+      "lecture_id": "intro",
+      "title": "PDF — أضف الملف أولًا",
+      "path": "lecture_1.pdf"
+    },
+    {
+      "id": "intro_ppt",
+      "lecture_id": "intro",
+      "title": "PowerPoint —  الملف أولًا",
+      "path": "lecture_1.pptx"
+    }
+  ],
+  "faqs": [
+    {
+      "id": "registration",
+      "question": "ما مواعيد تسجيل الطلبة الجدد؟",
+      "answer": "لم تُضف المعلومة الرسمية بعد. يعدّل مسؤول المشروع هذه الإجابة من ملف البيانات.",
+      "source": "",
+      "updated": ""
+    },
+    {
+      "id": "admission",
+      "question": "ما شروط القبول؟",
+      "answer": "لم تُضف المعلومة الرسمية بعد. يعدّل مسؤول المشروع هذه الإجابة من ملف البيانات.",
+      "source": "",
+      "updated": ""
+    },
+    {
+      "id": "contact",
+      "question": "ما أرقام التواصل؟",
+      "answer": "لم تُضف المعلومة الرسمية بعد. يعدّل مسؤول المشروع هذه الإجابة من ملف البيانات.",
+      "source": "",
+      "updated": ""
+    }
+  ],
+  "categories": [
+    {
+      "id": "cheating",
+      "title": "الغش",
+      "regulation_ids": [
+        "sample"
+      ]
+    },
+    {
+      "id": "warnings",
+      "title": "الإنذارات",
+      "regulation_ids": []
+    }
+  ],
+  "regulations": [
+    {
+      "id": "sample",
+      "title": "نموذج مادة لائحة — استبدله بالنص الرسمي",
+      "text": "لم يُضف النص الرسمي بعد. لا يمثل هذا العنصر لائحة معتمدة.",
+      "article": "",
+      "source": "",
+      "explanation": "هذا مكان لإضافة شرح مبسط، منفصل عن النص الرسمي."
+    }
+  ]
+}

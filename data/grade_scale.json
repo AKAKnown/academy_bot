@@ -1,0 +1,61 @@
+{
+  "verified": false,
+  "source": "جدول النموذج الأولي المقدم من الطالب — يحتاج إلى مراجعة المصدر الرسمي",
+  "bands": [
+    {
+      "minimum": 90,
+      "letter": "A",
+      "points": 4
+    },
+    {
+      "minimum": 85,
+      "letter": "A-",
+      "points": 3.7
+    },
+    {
+      "minimum": 80,
+      "letter": "B+",
+      "points": 3.5
+    },
+    {
+      "minimum": 75,
+      "letter": "B",
+      "points": 3
+    },
+    {
+      "minimum": 71,
+      "letter": "B-",
+      "points": 2.7
+    },
+    {
+      "minimum": 68,
+      "letter": "C+",
+      "points": 2.5
+    },
+    {
+      "minimum": 65,
+      "letter": "C",
+      "points": 2
+    },
+    {
+      "minimum": 60,
+      "letter": "C-",
+      "points": 1.7
+    },
+    {
+      "minimum": 55,
+      "letter": "D+",
+      "points": 1.5
+    },
+    {
+      "minimum": 50,
+      "letter": "D",
+      "points": 1
+    },
+    {
+      "minimum": 0,
+      "letter": "F",
+      "points": 0
+    }
+  ]
+}
