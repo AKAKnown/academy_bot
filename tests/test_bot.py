@@ -8,6 +8,7 @@ from academy.domain import GradeScale, GPASession, GPACalculator, parse_values, 
 from academy.content import ContentRepository, CourseService, FAQService, ServiceRouter
 from academy.bot import AcademyBot, COUNT, SCORES, UNITS
 from telegram.ext import ConversationHandler
+from telegram.error import TimedOut
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -87,7 +88,8 @@ class DomainTests(unittest.TestCase):
 class FlowTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.bot = bot()
-        self.message = SimpleNamespace(text='', reply_text=AsyncMock(), reply_document=AsyncMock())
+        self.status = SimpleNamespace(delete=AsyncMock())
+        self.message = SimpleNamespace(text='', reply_text=AsyncMock(return_value=self.status), reply_document=AsyncMock())
         self.update = SimpleNamespace(message=self.message, effective_message=self.message, effective_chat=SimpleNamespace(type='private'))
         self.context = SimpleNamespace(user_data={})
 
@@ -112,17 +114,40 @@ class FlowTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(other.user_data['gpa']['count'], 2)
 
     async def test_all_content_routes(self):
-        for route in ['home','courses','faqs','rules','grades','course:oop','group:oop_a','group:oop_b','lecture:intro','faq:contact','category:cheating','rule:cheating:sample','explain:cheating:sample','file:intro_pdf']:
+        for route in ['home','courses','faqs','rules','grades','course:oop','group:oop_a','group:oop_b','lecture:intro','faq:contact','category:pass','rule:pass:pass','file:intro_pdf']:
             await self.bot.show(self.message, route)
-        self.assertIn('تعذر إرسال الملف', self.message.reply_text.call_args.args[0])
+        self.message.reply_document.assert_awaited_once()
+
+    async def test_single_regulation_opens_directly_and_goes_back_to_rules(self):
+        await self.bot.show(self.message, 'category:warn')
+        call = self.message.reply_text.call_args
+        self.assertIn('يجيك إنذار', call.args[0])
+        self.assertEqual(call.kwargs['reply_markup'].inline_keyboard[-1][0].callback_data, 'rules')
 
     async def test_local_document_send(self):
         from tempfile import TemporaryDirectory
         with TemporaryDirectory() as directory:
             self.bot.materials = Path(directory)
-            (Path(directory)/'lecture_1.pdf').write_bytes(b'%PDF-1.4\n')
+            filename = self.bot.repo.files['intro_pdf'].path
+            (Path(directory)/filename).write_bytes(b'%PDF-1.4\n')
             await self.bot.show(self.message, 'file:intro_pdf')
             self.message.reply_document.assert_awaited_once()
+            self.assertEqual(self.message.reply_document.call_args.kwargs['write_timeout'], 120)
+            self.assertIn('جارٍ إرسال الملف', self.message.reply_text.call_args.args[0])
+            self.status.delete.assert_awaited_once()
+
+    async def test_document_timeout_does_not_claim_failure(self):
+        self.message.reply_document.side_effect = TimedOut()
+        await self.bot.show(self.message, 'file:intro_pdf')
+        self.assertIn('قد يكون الملف وصلك', self.message.reply_text.call_args.args[0])
+        self.assertNotIn('تعذر إرسال الملف', self.message.reply_text.call_args.args[0])
+
+    async def test_missing_document_reports_failure(self):
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as directory:
+            self.bot.materials = Path(directory)
+            await self.bot.show(self.message, 'file:intro_pdf')
+        self.assertIn('تعذر إرسال الملف', self.message.reply_text.call_args.args[0])
 
     async def test_stale_callback(self):
         query = SimpleNamespace(answer=AsyncMock(), message=self.message, data='course:missing')

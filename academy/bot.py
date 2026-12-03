@@ -1,8 +1,9 @@
 """Telegram adapter. Only this module depends on python-telegram-bot."""
 import logging
+from contextlib import suppress
 from pathlib import Path
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, ReplyKeyboardMarkup, BotCommand
-from telegram.error import TelegramError
+from telegram.error import TelegramError, TimedOut
 from telegram.ext import ApplicationBuilder, CommandHandler, CallbackQueryHandler, MessageHandler, ConversationHandler, filters
 from .domain import parse_count, parse_values, GPASession, GPACalculator
 from .content import MenuItem, ServiceRouter, CourseService, FAQService, RegulationService
@@ -114,20 +115,32 @@ class AcademyBot:
             elif kind == 'file':
                 item = self.repo.files[key]
                 keyboard = InlineKeyboardMarkup([[InlineKeyboardButton('🔙 ملفات المحاضرة', callback_data=f'lecture:{item.lecture_id}')]])
+                status = await message.reply_text('⏳ جارٍ إرسال الملف...')
                 try:
                     if item.telegram_file_id:
-                        await message.reply_document(item.telegram_file_id, reply_markup=keyboard)
+                        await message.reply_document(item.telegram_file_id, reply_markup=keyboard, read_timeout=120)
                     else:
                         path = self.repo.local_file(item, self.materials)
                         with path.open('rb') as document:
-                            await message.reply_document(document, filename=path.name, reply_markup=keyboard)
-                except (OSError, ValueError, TelegramError):
+                            await message.reply_document(document, filename=path.name, reply_markup=keyboard,
+                                                         write_timeout=120, read_timeout=120)
+                except TimedOut:
+                    logging.getLogger(__name__).warning('Document send timed out; delivery status unknown')
+                    await message.reply_text('انتهت مهلة انتظار تأكيد إرسال الملف. تحقق من المحادثة؛ قد يكون الملف وصلك بالفعل.', reply_markup=keyboard)
+                except (OSError, ValueError, TelegramError) as exc:
+                    logging.getLogger(__name__).warning('Document send failed: %s', type(exc).__name__)
                     await message.reply_text('تعذر إرسال الملف. قد لا يكون قد أضيف بعد أو حدث خطأ اتصال. جرّب لاحقًا.', reply_markup=keyboard)
+                finally:
+                    with suppress(TelegramError):
+                        await status.delete()
             elif kind == 'faq':
                 item = self.repo.faqs[key]
                 await self.menu(message, f'{item.question}\n\n{item.answer}\n\nالمصدر: {item.source or "لم يحدد"}\nآخر تحديث: {item.updated or "لم يحدد"}', [], 'faqs')
             elif kind == 'category':
                 category = self.repo.categories[key]
+                if len(category.regulation_ids) == 1:
+                    await self.show(message, f'rule:{key}:{category.regulation_ids[0]}')
+                    return
                 items = [MenuItem(self.repo.regulations[r].title, f'rule:{key}:{r}') for r in category.regulation_ids]
                 await self.menu(message, category.title, items, 'rules', page, route)
             elif kind in ('rule', 'explain'):
@@ -139,7 +152,8 @@ class AcademyBot:
                 if kind == 'rule':
                     body = f'{item.title}\nالمادة: {item.article or "غير محددة"}\n\n{item.text}\n\nالمصدر: {item.source or "غير مضاف"}'
                     items = [MenuItem('💡 شرح مبسط', f'explain:{key}')] if item.explanation else []
-                    await self.menu(message, body, items, f'category:{category_id}')
+                    back = 'rules' if len(category.regulation_ids) == 1 else f'category:{category_id}'
+                    await self.menu(message, body, items, back)
                 else:
                     await self.menu(message, 'شرح مبسط — ليس النص الرسمي:\n\n' + item.explanation, [], f'rule:{key}')
             else:
@@ -163,7 +177,7 @@ class AcademyBot:
         self.clear(context)
         context.user_data['gpa'] = {}
         note = '' if self.scale.verified else '\n⚠️ الحساب يستخدم جدولًا تجريبيًا غير معتمد بعد.'
-        await update.effective_message.reply_text('كم مادة؟ أدخل عددًا صحيحًا من 1 إلى 100.' + note, reply_markup=DURING)
+        await update.effective_message.reply_text('كم مادة؟ أدخل عددًا صحيحًا من 1 إلى 4.' + note, reply_markup=DURING)
         return COUNT
 
     async def count(self, update, context):
