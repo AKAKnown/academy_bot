@@ -32,7 +32,12 @@
       "id": "intro",
       "group_id": "oop_a",
       "title": "المحاضرة الأولى: مقدمة OOP (مثال)"
-    }
+    },
+ {
+  "id": "mm_lecture_1",
+  "group_id": "mm_a",
+  "title": "المحاضرة الأولى: Multimedia"
+}
   ],
   "files": [
     {
@@ -46,6 +51,12 @@
       "lecture_id": "intro",
       "title": "PowerPoint —  الملف أولًا",
       "path": "mohamed tellisi 250101283.pptx"
+    },
+    {
+  "id": "mm_file_1",
+  "lecture_id": "mm_lecture_1",
+  "title": "ملف المحاضرة الأولى",
+  "path": "03_CM0340_DataRep_Audio.pdf"
     }
   ],
   "faqs": [
